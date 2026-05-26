@@ -44,9 +44,7 @@ wget https://raw.githubusercontent.com/shanmm/transmission-mobile-ui/main/index.
 export TRANSMISSION_WEB_HOME=/path/to/dir
 ```
 
-### 方式三：直接替换官方 WebUI
 
-将 index.html 放入 Transmission 的 web 目录下，替换原有的 index.html 即可。
 
 ---
 
