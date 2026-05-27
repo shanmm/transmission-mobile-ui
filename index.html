@@ -5,637 +5,312 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>眉眼如黛 · Transmission</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Serif SC",serif;
-  background:#0f1717; color:#d4d4c8; padding-bottom:80px; overflow-x:hidden;
-}
-
-.header{
-  position:sticky; top:0; z-index:100;
-  background:rgba(24,30,30,0.92); backdrop-filter:blur(12px);
-  padding:12px 16px; display:flex; align-items:center; justify-content:space-between;
-  border-bottom:1px solid #2a3a3a;
-}
-.header h1{ font-size:18px; font-weight:400; color:#c9a96e; letter-spacing:2px; }
-.header .stats{ font-size:11px; color:#889988; margin-top:2px; }
-.version-btn{
-  background:none; border:1px solid #4a7c7c; color:#c9a96e;
-  padding:4px 12px; border-radius:20px; font-size:11px; letter-spacing:1px;
-  cursor:pointer; transition:all .2s; white-space:nowrap;
-}
-.version-btn:active{ background:#4a7c7c22; }
-
-.tabs{
-  display:flex; gap:8px; padding:10px 16px; overflow-x:auto;
-  scrollbar-width:none; background:#0f1717; position:sticky; top:52px; z-index:99;
-}
-.tabs::-webkit-scrollbar{display:none}
-.tab{
-  padding:6px 14px; border-radius:20px; font-size:12px; white-space:nowrap;
-  border:1px solid #2a3a3a; background:transparent; color:#889988; cursor:pointer;
-  transition:all .2s; flex-shrink:0;
-}
-.tab.active{ background:#4a7c7c; color:#faf7f0; border-color:#4a7c7c; }
-.tab:active{ opacity:.7; }
-
-.torrent-list{ padding:0 12px; }
-.torrent-item{
-  background:#1b2828; border-radius:12px; padding:14px; margin-bottom:10px;
-  position:relative; overflow:hidden; border:1px solid #2a3a3a; cursor:pointer;
-}
-.progress-bar{
-  position:absolute; top:0; left:0; height:2px;
-  background:linear-gradient(90deg, #4a7c7c, #c9a96e);
-  transition:width .3s; border-radius:12px 12px 0 0;
-}
-.torrent-name{
-  font-size:14px; font-weight:400; color:#e8e4d9; margin-bottom:6px;
-  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;
-  overflow:hidden;
-}
-.torrent-status{ font-size:11px; color:#889988; margin-bottom:8px; }
-.torrent-info{ display:flex; gap:12px; font-size:11px; color:#a2a99a; flex-wrap:wrap; }
-.torrent-info .up{ color:#7aaa7a; }
-.torrent-info .down{ color:#7a9aaa; }
-
-.status-downloading .torrent-status{ color:#7a9aaa; }
-.status-seeding .torrent-status{ color:#7aaa7a; }
-.status-paused .torrent-status{ color:#889988; }
-.status-error .torrent-status{ color:#c96666; }
-.status-checking .torrent-status{ color:#c9a96e; }
-
-.bottom-bar{
-  position:fixed; bottom:0; left:0; right:0;
-  background:rgba(24,30,30,0.92); backdrop-filter:blur(12px);
-  padding:12px 16px; padding-bottom:calc(12px + env(safe-area-inset-bottom));
-  display:flex; gap:10px; border-top:1px solid #2a3a3a; z-index:200;
-}
-.bottom-bar input{
-  flex:1; padding:10px 14px; border-radius:10px; border:1px solid #2a3a3a;
-  background:#0f1717; color:#e8e4d9; font-size:13px; outline:none; min-width:0;
-}
-.bottom-bar input:focus{ border-color:#4a7c7c; }
-.bottom-bar input::placeholder{ color:#4a5a5a; }
-.add-btn{
-  padding:10px 20px; border-radius:10px; border:1px solid #4a7c7c;
-  background:transparent; color:#c9a96e; font-size:13px; font-weight:400;
-  letter-spacing:1px; cursor:pointer; white-space:nowrap; transition:all .2s;
-}
-.add-btn:active{ background:#4a7c7c33; }
-
-.empty{ padding:60px 20px; text-align:center; color:#4a5a5a; font-size:13px; letter-spacing:2px; }
-
-/* 详情浮层 */
-.detail-overlay{
-  display:none; position:fixed; top:0; left:0; right:0; bottom:0;
-  background:rgba(0,0,0,0.75); z-index:300; justify-content:center; align-items:flex-end;
-}
-.detail-overlay.show{ display:flex; }
-.detail-panel{
-  background:#162020; width:100%; max-height:85vh; border-radius:20px 20px 0 0;
-  padding:0; display:flex; flex-direction:column; overflow:hidden;
-  border-top:1px solid #2a3a3a;
-}
-.detail-header{
-  padding:12px 16px; border-bottom:1px solid #2a3a3a;
-  display:flex; align-items:center; gap:8px;
-}
-.detail-header h2{
-  font-size:15px; font-weight:400; color:#c9a96e; letter-spacing:1px;
-  word-break:break-all; flex:1; margin-right:4px;
-}
-.detail-actions{
-  display:flex; gap:8px; align-items:center;
-}
-.detail-btn{
-  background:none; border:1px solid #4a7c7c; color:#c9a96e;
-  width:32px; height:32px; border-radius:50%; font-size:14px;
-  display:flex; align-items:center; justify-content:center; cursor:pointer;
-  transition:all .2s;
-}
-.detail-btn.danger{ border-color:#c96666; color:#c96666; }
-.detail-btn:active{ background:#ffffff0a; }
-
-.detail-scroll{
-  flex:1; overflow-y:auto; padding:16px; -webkit-overflow-scrolling:touch;
-}
-.detail-section{
-  background:#1b2828; border-radius:12px; padding:14px; margin-bottom:12px;
-  border:1px solid #2a3a3a;
-}
-.detail-section h3{
-  font-size:13px; font-weight:400; color:#c9a96e; margin-bottom:10px;
-  display:flex; align-items:center; gap:6px;
-}
-.detail-row{
-  display:flex; justify-content:space-between; padding:6px 0;
-  font-size:12px; border-bottom:1px solid #2a3a3a22;
-}
-.detail-row .label{ color:#889988; }
-.detail-row .value{ color:#e8e4d9; font-weight:400; }
-.peer-item{
-  padding:8px 0; border-bottom:1px solid #2a3a3a22; font-size:11px;
-}
-.peer-ip{ color:#7a9aaa; font-family:monospace; }
-.peer-ip.ipv6{ color:#c9a96e; }
-.peer-info{ color:#889988; margin-top:3px; display:flex; gap:10px; flex-wrap:wrap; }
-.peer-progress{ color:#7aaa7a; }
-
-.tracker-item{
-  padding:8px 0; border-bottom:1px solid #2a3a3a22; font-size:11px;
-}
-.tracker-host{ color:#7a9aaa; font-family:monospace; }
-.tracker-status{ margin-top:4px; display:flex; gap:10px; flex-wrap:wrap; }
-.tracker-success{ color:#7aaa7a; }
-.tracker-fail{ color:#c96666; }
-.tracker-backup{ color:#889988; font-style:italic; }
-
-/* 弹窗（删除/统计） */
-.modal-overlay{
-  display:none !important; position:fixed; top:0; left:0; right:0; bottom:0;
-  background:rgba(0,0,0,0.7); z-index:350; justify-content:center; align-items:center;
-}
-.modal-overlay.show{ display:flex !important; }
-.modal-box{
-  background:#1b2828; border-radius:16px; padding:24px; width:85%;
-  max-width:320px; border:1px solid #2a3a3a;
-}
-.modal-title{ font-size:16px; color:#c9a96e; margin-bottom:8px; }
-.modal-text{ font-size:13px; color:#a2a99a; margin-bottom:20px; word-break:break-all; }
-.modal-btns{ display:flex; gap:10px; justify-content:flex-end; }
-.modal-btn{
-  padding:8px 20px; border-radius:8px; border:1px solid #2a3a3a;
-  font-size:13px; cursor:pointer; background:transparent; color:#e8e4d9;
-}
-.modal-btn.confirm{ border-color:#c96666; color:#c96666; }
-.modal-btn:active{ background:#ffffff0a; }
-
-.stat-item{ display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid #2a3a3a22; font-size:13px; }
-.stat-label{ color:#889988; }
-.stat-value{ color:#e8e4d9; }
-
-.toast{
-  position:fixed; top:80px; left:50%; transform:translateX(-50%);
-  background:#1b2828; color:#e8e4d9; padding:10px 20px; border-radius:8px;
-  font-size:12px; z-index:999; display:none; border:1px solid #2a3a3a;
-}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Serif SC",serif;background:#0f1717;color:#d4d4c8;padding-bottom:80px;overflow-x:hidden}
+input,textarea{user-select:text;-webkit-user-select:text}
+.top-card{position:sticky;top:0;z-index:100;background:rgba(24,30,30,0.92);backdrop-filter:blur(12px);padding:10px 16px 8px;border-bottom:1px solid #2a3a3a}
+.top-row{display:flex;align-items:center;justify-content:space-between}
+.top-row .left{display:flex;align-items:center;gap:8px}
+.top-row .right{display:flex;align-items:center;gap:8px}
+.hamburger{background:none;border:none;color:#c9a96e;font-size:20px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:8px}
+.hamburger:active{background:#ffffff0a}
+.top-title{font-size:18px;font-weight:400;color:#c9a96e;letter-spacing:2px}
+.version-btn{background:none;border:1px solid #4a7c7c;color:#c9a96e;padding:4px 12px;border-radius:20px;font-size:11px;letter-spacing:1px;cursor:pointer;white-space:nowrap}
+.version-btn:active{background:#4a7c7c22}
+.stats-row{display:flex;justify-content:flex-end;margin-top:4px}
+.stats-text{font-size:11px;color:#889988;letter-spacing:1px}
+.drawer-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.6);z-index:400}
+.drawer-overlay.show{display:block}
+.drawer{position:fixed;top:0;left:0;bottom:0;width:280px;max-width:80vw;background:#162020;z-index:410;transform:translateX(-100%);transition:transform .3s ease;display:flex;flex-direction:column;border-right:1px solid #2a3a3a}
+.drawer.show{transform:translateX(0)}
+.drawer-header{padding:20px 16px 12px;border-bottom:1px solid #2a3a3a;display:flex;align-items:center;justify-content:space-between}
+.drawer-title{font-size:16px;color:#c9a96e;letter-spacing:2px}
+.drawer-close{background:none;border:none;color:#889988;font-size:20px;width:32px;height:32px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.drawer-body{flex:1;overflow-y:auto;padding:12px 16px}
+.drawer-section{margin-bottom:20px}
+.drawer-section h3{font-size:12px;color:#889988;letter-spacing:1px;margin-bottom:10px;font-weight:400}
+.drawer-tab{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:8px;font-size:13px;color:#a2a99a;background:none;border:none;cursor:pointer;margin-bottom:4px}
+.drawer-tab:active{background:#ffffff0a}
+.drawer-tab.active{background:#4a7c7c33;color:#c9a96e}
+.drawer-tab .badge{float:right;background:#2a3a3a;padding:1px 8px;border-radius:10px;font-size:11px;color:#889988}
+.sort-bar{display:flex;align-items:center;gap:6px;padding:6px 12px;background:#0f1717;border-bottom:1px solid #1b2828}
+.sort-search{flex:1;min-width:0;background:#1b2828;border:1px solid #2a3a3a;color:#e8e4d9;padding:5px 10px;border-radius:6px;font-size:11px;outline:none}
+.sort-search:focus{border-color:#4a7c7c}
+.sort-search::placeholder{color:#4a5a5a}
+.sort-select{flex-shrink:0;background:#1b2828;border:1px solid #2a3a3a;color:#a2a99a;padding:5px 8px;border-radius:6px;font-size:11px;outline:none;max-width:90px}
+.torrent-list{padding:0 12px}
+.torrent-item{background:#1b2828;border-radius:12px;padding:14px;margin-bottom:10px;position:relative;overflow:hidden;border:1px solid #2a3a3a;cursor:pointer;touch-action:pan-y}
+.progress-bar{position:absolute;top:0;left:0;height:2px;background:linear-gradient(90deg,#4a7c7c,#c9a96e);transition:width .3s;border-radius:12px 12px 0 0}
+.torrent-name{font-size:14px;font-weight:400;color:#e8e4d9;margin-bottom:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.torrent-status{font-size:11px;color:#889988;margin-bottom:8px}
+.torrent-info{display:flex;gap:12px;font-size:11px;color:#a2a99a;flex-wrap:wrap}
+.torrent-info .up{color:#7aaa7a}
+.torrent-info .down{color:#7a9aaa}
+.status-downloading .torrent-status{color:#7a9aaa}
+.status-seeding .torrent-status{color:#7aaa7a}
+.status-paused .torrent-status{color:#889988}
+.status-error .torrent-status{color:#c96666}
+.status-checking .torrent-status{color:#c9a96e}
+.bottom-bar{position:fixed;bottom:0;left:0;right:0;background:rgba(24,30,30,0.92);backdrop-filter:blur(12px);padding:12px 16px;padding-bottom:calc(12px + env(safe-area-inset-bottom));display:flex;gap:10px;border-top:1px solid #2a3a3a;z-index:200;align-items:center}
+.bottom-bar input{flex:1;padding:10px 14px;border-radius:10px;border:1px solid #2a3a3a;background:#0f1717;color:#e8e4d9;font-size:13px;outline:none;min-width:0}
+.bottom-bar input:focus{border-color:#4a7c7c}
+.bottom-bar input::placeholder{color:#4a5a5a}
+.add-btn{padding:10px 20px;border-radius:10px;border:1px solid #4a7c7c;background:transparent;color:#c9a96e;font-size:13px;letter-spacing:1px;cursor:pointer;white-space:nowrap;flex-shrink:0}
+.add-btn:active{background:#4a7c7c33}
+.turtle-btn{background:none;border:1px solid #2a3a3a;color:#7aaa7a;font-size:18px;width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.turtle-btn:active{background:#ffffff0a}
+.turtle-btn.on{color:#c9a96e;border-color:#c9a96e;background:#4a7c7c22}
+.empty{padding:60px 20px;text-align:center;color:#4a5a5a;font-size:13px;letter-spacing:2px}
+.detail-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0);z-index:300;transition:background .25s}
+.detail-overlay.show{display:block!important;background:rgba(0,0,0,0.75)}
+.detail-panel{position:fixed;top:48px;left:0;right:0;bottom:0;z-index:301;display:flex;flex-direction:column;background:#162020;border-top:1px solid #2a3a3a;transform:translateY(100%);transition:transform .3s cubic-bezier(0.32,0.72,0,1)}
+.detail-overlay.show .detail-panel{transform:translateY(0)}
+.detail-header{padding:14px 16px;border-bottom:1px solid #2a3a3a;display:flex;align-items:center;gap:8px;flex-shrink:0;background:#162020}
+.detail-header h2{font-size:16px;font-weight:400;color:#c9a96e;letter-spacing:1px;word-break:break-all;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.detail-close{background:none;border:1px solid #4a7c7c;color:#c9a96e;width:34px;height:34px;border-radius:50%;font-size:15px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.detail-close:active{background:#ffffff0a}
+.detail-tabs{display:flex;border-bottom:1px solid #2a3a3a;flex-shrink:0;background:#162020}
+.detail-tab{flex:1;padding:10px;text-align:center;font-size:13px;color:#889988;cursor:pointer;background:none;border:none;border-bottom:2px solid transparent}
+.detail-tab.active{color:#c9a96e;border-bottom-color:#c9a96e}
+.detail-scroll{flex:1;overflow-y:auto;padding:16px;-webkit-overflow-scrolling:touch}
+.detail-scroll.hide{display:none}
+.dtl-card{background:#1b2828;border-radius:12px;padding:16px;margin-bottom:12px;border:1px solid #2a3a3a}
+.dtl-card-title{font-size:14px;font-weight:400;color:#c9a96e;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.dtl-card-name{font-size:16px;font-weight:400;color:#e8e4d9;line-height:1.5;word-break:break-all}
+.dtl-row{display:flex;justify-content:space-between;padding:8px 0;font-size:13px;border-bottom:1px solid #2a3a3a22}
+.dtl-row:last-child{border-bottom:none}
+.dtl-row .lbl{color:#889988}
+.dtl-row .val{color:#e8e4d9;text-align:right}
+.conn-stat{display:flex;gap:20px;flex-wrap:wrap;padding:4px 0}
+.conn-stat-item{text-align:center}
+.conn-stat-num{font-size:22px;color:#e8e4d9;font-weight:400}
+.conn-stat-lbl{font-size:11px;color:#889988;margin-top:2px}
+.pr-card{background:#1b2828;border-radius:10px;padding:12px;margin-bottom:8px;border:1px solid #2a3a3a}
+.pr-ip{font-family:monospace;font-size:12px;color:#7a9aaa;word-break:break-all;line-height:1.5}
+.pr-ip.ipv6{color:#c9a96e}
+.pr-mid{font-size:12px;color:#889988;margin-top:5px;display:flex;gap:12px;flex-wrap:wrap}
+.pr-speed{display:flex;gap:10px;margin-top:5px;font-size:11px;color:#889988}
+.pr-speed .d{color:#7a9aaa}
+.pr-speed .u{color:#7aaa7a}
+.tr-item{padding:8px 0;border-bottom:1px solid #2a3a3a22;font-size:12px;display:flex;align-items:center;gap:8px}
+.tr-item:last-child{border-bottom:none}
+.tr-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.tr-dot.green{background:#7aaa7a}
+.tr-dot.red{background:#c96666}
+.tr-dot.gray{background:#4a5a5a}
+.tr-body{flex:1;min-width:0}
+.tr-host{color:#7a9aaa;font-family:monospace;font-size:12px;word-break:break-all}
+.tr-stats{font-size:11px;color:#889988;margin-top:3px;display:flex;gap:10px;flex-wrap:wrap}
+.ctx-menu{display:none;position:fixed;z-index:500;background:#1b2828;border-radius:12px;padding:6px 0;border:1px solid #2a3a3a;min-width:160px;box-shadow:0 8px 30px rgba(0,0,0,0.5)}
+.ctx-menu.show{display:block!important}
+.ctx-item{padding:10px 16px;font-size:13px;color:#e8e4d9;cursor:pointer;display:flex;align-items:center;gap:8px}
+.ctx-item:active{background:#ffffff0a}
+.ctx-item.danger{color:#c96666}
+.ctx-item .ctx-icon{width:18px;text-align:center;font-size:12px}
+.modal-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.7);z-index:600;justify-content:center;align-items:center}
+.modal-overlay.show{display:flex!important}
+.modal-box{background:#1b2828;border-radius:16px;padding:24px;width:85%;max-width:340px;border:1px solid #2a3a3a;max-height:90vh;overflow-y:auto}
+.modal-title{font-size:16px;color:#c9a96e;margin-bottom:12px}
+.modal-sub{font-size:12px;color:#889988;margin-bottom:12px}
+.modal-input{width:100%;padding:10px 12px;border-radius:8px;border:1px solid #2a3a3a;background:#0f1717;color:#e8e4d9;font-size:13px;outline:none;box-sizing:border-box;margin-bottom:12px}
+.modal-input:focus{border-color:#4a7c7c}
+.modal-row{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.modal-rowflexmargin1083parente7order6696666}
+.modal-btn:active{background:#ffffff0a}
+.modal-divider{border:none;border-top:1px solid #2a3a3a;margin:14px 0}
+.stat-item{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #2a3a3a22;font-size:13px}
+.stat-item:last-child{border-bottom:none}
+.stat-label{color:#889988}
+.stat-value{color:#e8e4d9}
+.toast{display:none;position:fixed;top:80px;left:50%;transform:translateX(-50%);background:#1b2828;color:#e8e4d9;padding:10px 20px;border-radius:8px;font-size:12px;z-index:700;border:1px solid #2a3a3a}
+.toast.show{display:block!important}
 </style>
 </head>
 <body>
 
-<div class="header">
-  <div>
-    <h1>眉眼如黛</h1>
-    <div class="stats" id="headerStats">加载中...</div>
+<div class="top-card">
+  <div class="top-row">
+    <div class="left"><button class="hamburger" onclick="toggleDrawer()">☰</button><span class="top-title">眉眼如黛</span></div>
+    <div class="right"><button class="version-btn" id="versionBtn" onclick="showStats()">Transmission/...</button></div>
   </div>
-  <button class="version-btn" id="versionBtn" onclick="showStats()">Transmission/...</button>
+  <div class="stats-row"><span class="stats-text" id="headerStats">加载中...</span></div>
 </div>
 
-<div class="tabs">
-  <button class="tab active" onclick="setFilter('all',this)">全部</button>
-  <button class="tab" onclick="setFilter('downloading',this)">下载中</button>
-  <button class="tab" onclick="setFilter('seeding',this)">做种中</button>
-  <button class="tab" onclick="setFilter('paused',this)">已暂停</button>
-  <button class="tab" onclick="setFilter('error',this)">错误</button>
+<div class="drawer-overlay" id="drawerOverlay" onclick="toggleDrawer()"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-header"><span class="drawer-title">眉眼如黛</span><button class="drawer-close" onclick="toggleDrawer()">✕</button></div>
+  <div class="drawer-body">
+    <div class="drawer-section">
+      <h3>筛选</h3>
+      <button class="drawer-tab active" data-filter="all" onclick="setFilterDrawer('all',this)">全部 <span class="badge" id="badgeAll">0</span></button>
+      <button class="drawer-tab" data-filter="downloading" onclick="setFilterDrawer('downloading',this)">下载中 <span class="badge" id="badgeDl">0</span></button>
+      <button class="drawer-tab" data-filter="seeding" onclick="setFilterDrawer('seeding',this)">做种中 <span class="badge" id="badgeSeed">0</span></button>
+      <button class="drawer-tab" data-filter="paused" onclick="setFilterDrawer('paused',this)">已暂停 <span class="badge" id="badgePause">0</span></button>
+      <button class="drawer-tab" data-filter="error" onclick="setFilterDrawer('error',this)">错误 <span class="badge" id="badgeErr">0</span></button>
+    </div>
+    <div class="drawer-section">
+      <h3>添加下载</h3>
+      <input type="text" id="drawerMagnet" placeholder="磁力链接..." style="width:100%;padding:8px 12px;background:#0f1717;border:1px solid #2a3a3a;color:#e8e4d9;border-radius:8px;font-size:12px;outline:none;box-sizing:border-box" onkeydown="if(event.key==='Enter')addFromDrawer()">
+      <button onclick="addFromDrawer()" style="width:100%;margin-top:6px;padding:8px;border-radius:8px;border:1px solid #4a7c7c;background:transparent;color:#c9a96e;font-size:12px;cursor:pointer">添加</button>
+    </div>
+    <div class="drawer-section">
+      <h3>排序方式</h3>
+      <select onchange="changeSort(this.value)" style="width:100%;padding:8px 12px;background:#1b2828;border:1px solid #2a3a3a;color:#a2a99a;border-radius:8px;font-size:12px;outline:none">
+        <option value="added">最新添加</option>
+        <option value="name">名称</option>
+        <option value="progress">进度</option>
+        <option value="ratio">分享率</option>
+        <option value="download">下载速度</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<div class="sort-bar">
+  <input type="text" class="sort-search" id="searchInput" placeholder="搜索种子..." oninput="render()">
+  <select class="sort-select" id="sortSelectBar" onchange="changeSort(this.value)">
+    <option value="added">最新</option><option value="name">名称</option><option value="progress">进度</option><option value="ratio">分享率</option><option value="download">速度</option>
+  </select>
 </div>
 
 <div class="torrent-list" id="torrentList"></div>
 
 <div class="bottom-bar">
+  <button class="turtle-btn" id="turtleBtn" onclick="showSpeedModal()">🐢</button>
   <input type="text" id="magnetInput" placeholder="磁力链接或 Torrent URL..." onkeydown="if(event.key==='Enter')addTorrent()">
   <button class="add-btn" onclick="addTorrent()">添加</button>
 </div>
 
-<!-- 详情浮层 -->
 <div class="detail-overlay" id="detailOverlay" onclick="if(event.target===this)closeDetail()">
-  <div class="detail-panel" id="detailPanel">
+  <div class="detail-panel">
     <div class="detail-header">
       <h2 id="detailTitle">种子详情</h2>
-      <div class="detail-actions">
-        <button class="detail-btn" id="detailPauseBtn" onclick="event.stopPropagation();toggleFromDetail()">⏯</button>
-        <button class="detail-btn danger" id="detailDeleteBtn" onclick="event.stopPropagation();deleteFromDetail()">✕</button>
-        <button class="detail-btn" onclick="event.stopPropagation();closeDetail()">✕</button>
-      </div>
+      <button class="detail-close" onclick="event.stopPropagation();closeDetail()">✕</button>
     </div>
-    <div class="detail-scroll" id="detailContent"></div>
+    <div class="detail-tabs">
+      <button class="detail-tab active" onclick="switchDetailTab('info',this)">信息</button>
+      <button class="detail-tab" onclick="switchDetailTab('ipv6',this)">IPv6</button>
+    </div>
+    <div class="detail-scroll" id="detailInfo"></div>
+    <div class="detail-scroll hide" id="detailIpv6"></div>
   </div>
 </div>
 
-<!-- 删除确认弹窗 -->
+<div class="ctx-menu" id="ctxMenu">
+  <div class="ctx-item" onclick="ctxAction('pause')"><span class="ctx-icon">⏸</span> <span id="ctxPauseText">暂停</span></div>
+  <div class="ctx-item" onclick="ctxAction('labels')"><span class="ctx-icon">🏷</span> 设置标签</div>
+  <div class="ctx-item danger" onclick="ctxAction('delete')"><span class="ctx-icon">✕</span> 删除</div>
+</div>
+
 <div class="modal-overlay" id="confirmModal">
   <div class="modal-box">
     <div class="modal-title" id="modalTitle">确认删除？</div>
-    <div class="modal-text" id="modalText"></div>
+    <div class="modal-text" id="modalText" style="font-size:13px;color:#a2a99a;margin-bottom:16px;word-break:break-all"></div>
+    <div class="modal-btns"><button class="modal-btn" onclick="closeModal()">取消</button><button class="modal-btn danger" id="modalConfirmBtn">确认</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="labelModal">
+  <div class="modal-box">
+    <div class="modal-title">设置标签</div>
+    <div style="font-size:13px;color:#a2a99a;margin-bottom:12px">多个用逗号分隔</div>
+    <input type="text" class="modal-input" id="labelInput" placeholder="例如: 电影,追番,4K">
+    <div class="modal-btns"><button class="modal-btn" onclick="closeLabelModal()">取消</button><button class="modal-btn primary" onclick="saveLabels()">保存</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="speedModal" onclick="if(event.target===this)closeSpeedModal()">
+  <div class="modal-box">
+    <div class="modal-title">🐢 限速设置</div>
+    <div class="modal-sub">全局速度 (KB/s)</div>
+    <div class="modal-row"><label>下载</label><input type="number" class="modal-input" id="speedDl" min="0" placeholder="不限"></div>
+    <div class="modal-row"><label>上传</label><input type="number" class="modal-input" id="speedUl" min="0" placeholder="不限"></div>
+    <div class="modal-btns"><button class="modal-btn" onclick="applyGlobalSpeed()">应用</button></div>
+    <hr class="modal-divider">
+    <div class="modal-sub">备选速度 (KB/s)</div>
+    <div class="modal-row"><label>下载</label><input type="number" class="modal-input" id="altDl" min="0" placeholder="50"></div>
+    <div class="modal-row"><label>上传</label><input type="number" class="modal-input" id="altUl" min="0" placeholder="50"></div>
     <div class="modal-btns">
-      <button class="modal-btn" onclick="closeModal()">取消</button>
-      <button class="modal-btn confirm" id="modalConfirmBtn">确认</button>
+      <button class="modal-btn" id="altToggleBtn" onclick="toggleAltSpeed()" style="border-color:#c9a96e;color:#c9a96e">开启备选</button>
+      <button class="modal-btn primary" onclick="applyAltSpeed()">应用备选</button>
     </div>
   </div>
 </div>
 
-<!-- 统计弹窗 -->
 <div class="modal-overlay" id="statsModal" onclick="if(event.target===this)closeStats()">
   <div class="modal-box">
     <div class="modal-title">📊 全局统计</div>
     <div id="statsContent" style="color:#a2a99a;">加载中...</div>
-    <div class="modal-btns" style="margin-top:16px;">
-      <button class="modal-btn" onclick="closeStats()">关闭</button>
-    </div>
+    <div class="modal-btns" style="margin-top:16px;"><button class="modal-btn" onclick="closeStats()">关闭</button></div>
   </div>
 </div>
 
 <div id="toast" class="toast"></div>
 
 <script>
-var sessionId = '';
-var torrents = [];
-var currentFilter = 'all';
-var detailTimer = null;
-var currentDetailData = null;
-var transmissionVersion = '';
+var sessionId='',torrents=[],currentFilter='all',detailTimer=null,currentDetailId=null,currentSort='added',ctxId=null,ctxTorrent=null,labelId=null,longPressed=false;
 
-function rpc(method, args) {
-  return fetch('/transmission/rpc', {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json', 'X-Transmission-Session-Id': sessionId},
-    body: JSON.stringify({method: method, arguments: args || {}})
-  }).then(function(res) {
-    if (res.status === 409) {
-      sessionId = res.headers.get('X-Transmission-Session-Id');
-      return fetch('/transmission/rpc', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json', 'X-Transmission-Session-Id': sessionId},
-        body: JSON.stringify({method: method, arguments: args || {}})
-      });
-    }
-    return res;
-  }).then(function(res) { return res.json(); });
-}
+function rpc(m,a){return fetch('/transmission/rpc',{method:'POST',headers:{'Content-Type':'application/json','X-Transmission-Session-Id':sessionId},body:JSON.stringify({method:m,arguments:a||{}})}).then(function(r){if(r.status===409){sessionId=r.headers.get('X-Transmission-Session-Id');return fetch('/transmission/rpc',{method:'POST',headers:{'Content-Type':'application/json','X-Transmission-Session-Id':sessionId},body:JSON.stringify({method:m,arguments:a||{}})})}return r}).then(function(r){return r.json()})}
+function fmt(s){if(!s||s<0)s=0;if(s<1024)return s+'B';if(s<1048576)return(s/1024).toFixed(1)+'KB';if(s<1073741824)return(s/1048576).toFixed(1)+'MB';return(s/1073741824).toFixed(2)+'GB'}
+function fmtSpd(s){if(!s||s<1)return'0B/s';if(s<1024)return s+'B/s';if(s<1048576)return(s/1024).toFixed()+'KB/s';return(s/1048576).toFixed(1)+'MB/s'}
+function gst(s){if(s===0)return'已暂停';if(s===1||s===2)return'校验中';if(s===3)return'等待下载';if(s===4)return'下载中';if(s===5||s===6)return'做种中';return'未知'}
+function gsc(s){if(s===3||s===4)return'status-downloading';if(s===5||s===6)return'status-seeding';if(s===0)return'status-paused';if(s===1||s===2)return'status-checking';return''}
+function isDl(s){return s===3||s===4}
+function isSeed(s){return s===5||s===6}
+function isPau(s){return s===0}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
+function is6(a){return a&&a.indexOf(':')!==-1}
 
-function fmt(s) {
-  if (!s || s < 0) s = 0;
-  if (s < 1024) return s + 'B';
-  if (s < 1048576) return (s/1024).toFixed(1) + 'KB';
-  if (s < 1073741824) return (s/1048576).toFixed(1) + 'MB';
-  return (s/1073741824).toFixed(2) + 'GB';
-}
+function toggleDrawer(){var o=document.getElementById('drawerOverlay'),d=document.getElementById('drawer');if(o.classList.contains('show')){o.classList.remove('show');d.classList.remove('show')}else{o.classList.add('show');d.classList.add('show')}}
+function setFilterDrawer(f,b){currentFilter=f;var tabs=document.querySelectorAll('.drawer-tab[data-filter]');for(var i=0;i<tabs.length;i++)tabs[i].classList.remove('active');b.classList.add('active');toggleDrawer();render()}
+function changeSort(v){currentSort=v;document.getElementById('sortSelectBar').value=v;render()}
+function sortT(l){var s=l.slice();switch(currentSort){case'name':s.sort(function(a,b){return(a.name||'').localeCompare(b.name||'')});break;case'progress':s.sort(function(a,b){return(a.percentDone||0)-(b.percentDone||0)});break;case'ratio':s.sort(function(a,b){var ra=a.downloadedEver>0?a.uploadedEver/a.downloadedEver:0,rb=b.downloadedEver>0?b.uploadedEver/b.downloadedEver:0;return ra-rb});break;case'download':s.sort(function(a,b){return(b.rateDownload||0)-(a.rateDownload||0)});break;default:s.sort(function(a,b){return(b.addedDate||0)-(a.addedDate||0)})}return s}
+function loadVersion(){rpc('session-get',{}).then(function(d){if(d.arguments&&d.arguments.version){var v=d.arguments.version.split(' ')[0];document.getElementById('versionBtn').textContent='Transmission/'+v}}).catch(function(){document.getElementById('versionBtn').textContent='Transmission/?'})}
+function loadTorrents(){rpc('torrent-get',{fields:['id','name','percentDone','rateDownload','rateUpload','totalSize','downloadedEver','uploadedEver','status','errorString','peersConnected','addedDate']}).then(function(d){if(d.arguments&&d.arguments.torrents){torrents=d.arguments.torrents;render()}}).catch(function(){})}
+function render(){
+ var kw=document.getElementById('searchInput').value.trim().toLowerCase();
+ var filtered=torrents;
+ if(kw)filtered=torrents.filter(function(t){return(t.name||'').toLowerCase().indexOf(kw)!==-1});
+ if(currentFilter!=='all')filtered=filtered.filter(function(t){if(currentFilter==='downloading')return isDl(t.status);if(currentFilter==='seeding')return isSeed(t.status);if(currentFilter==='paused')return isPau(t.status);if(currentFilter==='error')return!!t.errorString;return true});
+ filtered=sortT(filtered);
+ document.getElementById('badgeAll').textContent=torrents.length;
+ document.getElementById('badgeDl').textContent=torrents.filter(function(t){return isDl(t.status)}).length;
+ document.getElementById('badgeSeed').textContent=torrents.filter(function(t){return isSeed(t.status)}).length;
+ document.getElementById('badgePause').textContent=torrents.filter(function(t){return isPau(t.status)}).length;
+ document.getElementById('badgeErr').textContent=torrents.filter(function(t){return!!t.errorString}).length;
+ var dl=0,ul=0;torrents.forEach(function(t){dl+=t.rateDownload||0;ul+=t.rateUpload||0});
+ document.getElementById('headerStats').textContent='下 '+fmtSpd(dl)+' 上 '+fmtSpd(ul)+' '+torrents.length+'个';
+ var el=document.getElementById('torrentList');
+ if(filtered.length===0){el.innerHTML='<div class="empty">空山不见种</div>';return}
+ var h='';
+ for(var i=0;i<filtered.length;i++){var t=filtered[i];var p=Math.round((t.percentDone||0)*100);var st=gst(t.status);var sc=gsc(t.status);var ra=t.downloadedEver>0?(t.uploadedEver/t.downloadedEver).toFixed(2):'∞';h+='<div class="torrent-item '+sc+'" data-id="'+t.id+'" data-name="'+esc(t.name)+'" data-status="'+t.status+'"><div class="progress-bar" style="width:'+p+'%"></div><div class="torrent-name">'+esc(t.name)+'</div><div class="torrent-status">'+p+'% '+st+(t.errorString?' !':'')+'</div><div class="torrent-info"><span class="down">下 '+fmtSpd(t.rateDownload)+'</span><span class="up">上 '+fmtSpd(t.rateUpload)+'</span><span>'+fmt(t.totalSize)+'</span><span>'+(t.peersConnected||0)+'</span><span>'+ra+'</span></div></div>'}
+ el.innerHTML=h;bindTouchEvents()}
+function bindTouchEvents(){var items=document.querySelectorAll('.torrent-item');for(var i=0;i<items.length;i++){(function(el){var timer=null,pressed=false,moved=false,startY=0,longFired=false;el.addEventListener('touchstart',function(e){moved=false;longFired=false;pressed=true;startY=e.touches[0].clientY;timer=setTimeout(function(){if(pressed&&!moved){longFired=true;pressCtx(parseInt(el.dataset.id),el.dataset.name,parseInt(el.dataset.status),e.touches[0].clientX,e.touches[0].clientY)}},600)},{passive:true});el.addEventListener('touchmove',function(e){if(Math.abs(e.touches[0].clientY-startY)>10)moved=true;if(moved&&timer){clearTimeout(timer);timer=null}},{passive:true});el.addEventListener('touchend',function(){pressed=false;if(timer){clearTimeout(timer);timer=null}if(!moved&&!longFired){showDetail(parseInt(el.dataset.id))}longFired=false},{passive:true});el.addEventListener('contextmenu',function(e){e.preventDefault()})})(items[i])}}
+function pressCtx(id,name,status,x,y){ctxId=id;ctxTorrent={id:id,name:name,status:status};var tx=Math.min(x,document.documentElement.clientWidth-170,Math.max(x,10));var ty=Math.min(y,document.documentElement.clientHeight-140,Math.max(y,10));document.getElementById('ctxPauseText').textContent=isPau(status)?'继续':'暂停';document.getElementById('ctxMenu').style.left=tx+'px';document.getElementById('ctxMenu').style.top=ty+'px';document.getElementById('ctxMenu').classList.add('show')}
+document.addEventListener('click',function(e){if(!e.target.closest('.ctx-menu')&&!e.target.closest('.torrent-item')){document.getElementById('ctxMenu').classList.remove('show')}})
+function ctxAction(a){document.getElementById('ctxMenu').classList.remove('show');if(!ctxTorrent)return;if(a==='pause'){var s=isPau(ctxTorrent.status);rpc(s?'torrent-start':'torrent-stop',{ids:[ctxId]}).then(function(){loadTorrents();ctxId=null;ctxTorrent=null})}else if(a==='labels'){labelId=ctxId;document.getElementById('labelInput').value='';document.getElementById('labelModal').classList.add('show')}else if(a==='delete'){document.getElementById('modalTitle').textContent='删除 '+esc(ctxTorrent.name);document.getElementById('modalText').textContent='是否同时删除已下载的文件？';document.getElementById('modalConfirmBtn').onclick=function(){var del=confirm('删除本地文件吗？');closeModal();rpc('torrent-remove',{ids:[ctxId],'delete-local-data':del}).then(function(){loadTorrents();if(currentDetailId===ctxId)closeDetail();ctxId=null;ctxTorrent=null})};document.getElementById('confirmModal').classList.add('show')}}
+function closeModal(){document.getElementById('confirmModal').classList.remove('show')}
+function saveLabels(){var v=document.getElementById('labelInput').value.trim();if(!v){closeLabelModal();return}var labels=v.split(/[,，]/).map(function(s){return s.trim()}).filter(function(s){return s.length>0});rpc('torrent-set',{ids:[labelId],labels:labels}).then(function(){showToast('标签已更新');loadTorrents();closeLabelModal();labelId=null}).catch(function(){showToast('标签更新失败')})}
+function closeLabelModal(){document.getElementById('labelModal').classList.remove('show');labelId=null}
 
-function fmtSpd(s) {
-  if (!s || s < 1) return '0B/s';
-  if (s < 1024) return s + 'B/s';
-  if (s < 1048576) return (s/1024).toFixed() + 'KB/s';
-  return (s/1048576).toFixed(1) + 'MB/s';
-}
-
-function getStatusText(s) {
-  if (s === 0) return '已暂停';
-  if (s === 1 || s === 2) return '校验中';
-  if (s === 3) return '等待下载';
-  if (s === 4) return '下载中';
-  if (s === 5 || s === 6) return '做种中';
-  return '未知';
-}
-
-function getStatusClass(s) {
-  if (s === 3 || s === 4) return 'status-downloading';
-  if (s === 5 || s === 6) return 'status-seeding';
-  if (s === 0) return 'status-paused';
-  if (s === 1 || s === 2) return 'status-checking';
-  return '';
-}
-
-function isDownloading(s) { return s === 3 || s === 4; }
-function isSeeding(s) { return s === 5 || s === 6; }
-function isPaused(s) { return s === 0; }
-
-function esc(s) {
-  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
-}
-
-function isIPv6(addr) { return addr && addr.indexOf(':') !== -1; }
-
-function loadVersion() {
-  rpc('session-get', {}).then(function(data) {
-    if (data.arguments && data.arguments.version) {
-      // 去掉括号及 hash 部分，只保留主版本号
-      transmissionVersion = data.arguments.version.split(' ')[0];
-      document.getElementById('versionBtn').textContent = 'Transmission/' + transmissionVersion;
-    }
-  }).catch(function() {
-    document.getElementById('versionBtn').textContent = 'Transmission/?';
-  });
-}
-
-function loadTorrents() {
-  rpc('torrent-get', {
-    fields: ['id','name','percentDone','rateDownload','rateUpload','totalSize','downloadedEver','uploadedEver','status','errorString','peersConnected']
-  }).then(function(data) {
-    if (data.arguments && data.arguments.torrents) {
-      torrents = data.arguments.torrents;
-      render();
-    }
-  }).catch(function() {
-    showToast('加载失败');
-  });
-}
-
-function render() {
-  var filtered = torrents;
-  if (currentFilter !== 'all') {
-    filtered = torrents.filter(function(t) {
-      if (currentFilter === 'downloading') return isDownloading(t.status);
-      if (currentFilter === 'seeding') return isSeeding(t.status);
-      if (currentFilter === 'paused') return isPaused(t.status);
-      if (currentFilter === 'error') return !!t.errorString;
-      return true;
-    });
-  }
-  var dl = 0, ul = 0;
-  torrents.forEach(function(t) { dl += t.rateDownload || 0; ul += t.rateUpload || 0; });
-  document.getElementById('headerStats').textContent = '⬇ ' + fmtSpd(dl) + '  ⬆ ' + fmtSpd(ul) + '  · ' + torrents.length + '个';
-  var el = document.getElementById('torrentList');
-  if (filtered.length === 0) {
-    el.innerHTML = '<div class="empty">空山不见种</div>';
-    return;
-  }
-  var html = '';
-  filtered.forEach(function(t) {
-    var pct = Math.round((t.percentDone || 0) * 100);
-    var st = getStatusText(t.status);
-    var sc = getStatusClass(t.status);
-    var ratio = t.downloadedEver > 0 ? (t.uploadedEver / t.downloadedEver).toFixed(2) : '∞';
-    html += '<div class="torrent-item ' + sc + '" onclick="showDetail(' + t.id + ')">';
-    html += '<div class="progress-bar" style="width:' + pct + '%"></div>';
-    html += '<div class="torrent-name">' + esc(t.name) + '</div>';
-    html += '<div class="torrent-status">' + pct + '% · ' + st + (t.errorString ? ' ⚠' : '') + '</div>';
-    html += '<div class="torrent-info">';
-    html += '<span class="down">⬇ ' + fmtSpd(t.rateDownload) + '</span>';
-    html += '<span class="up">⬆ ' + fmtSpd(t.rateUpload) + '</span>';
-    html += '<span>📦 ' + fmt(t.totalSize) + '</span>';
-    html += '<span>🔗 ' + (t.peersConnected || 0) + '</span>';
-    html += '<span>📊 ' + ratio + '</span>';
-    html += '</div></div>';
-  });
-  el.innerHTML = html;
-}
-
-function setFilter(f, btn) {
-  currentFilter = f;
-  document.querySelectorAll('.tab').forEach(function(b) { b.classList.remove('active'); });
-  btn.classList.add('active');
-  render();
-}
-
-function toggleFromDetail() {
-  if (!currentDetailData) return;
-  var id = currentDetailData.id;
-  var start = isPaused(currentDetailData.status);
-  rpc(start ? 'torrent-start' : 'torrent-stop', {ids: [id]}).then(function() {
-    loadTorrents();
-    loadDetailData();
-  });
-}
-
-function deleteFromDetail() {
-  if (!currentDetailData) return;
-  confirmDelete(currentDetailData.id, currentDetailData.name);
-}
-
-function confirmDelete(id, name) {
-  document.getElementById('modalTitle').textContent = '删除 · ' + esc(name);
-  document.getElementById('modalText').innerHTML = '是否同时删除已下载的文件？';
-  document.getElementById('modalConfirmBtn').onclick = function() {
-    var del = confirm('删除本地文件吗？');
-    closeModal();
-    rpc('torrent-remove', {ids: [id], 'delete-local-data': del}).then(function() {
-      loadTorrents();
-      if (currentDetailData && currentDetailData.id === id) closeDetail();
-    });
-  };
-  document.getElementById('confirmModal').classList.add('show');
-}
-
-function closeModal() {
-  document.getElementById('confirmModal').classList.remove('show');
-}
-
-function showStats() {
-  document.getElementById('statsModal').classList.add('show');
-  rpc('session-stats', {}).then(function(data) {
-    if (data.arguments) {
-      var s = data.arguments;
-      var up = s['cumulative-stats'] ? s['cumulative-stats'].uploadedBytes : 0;
-      var down = s['cumulative-stats'] ? s['cumulative-stats'].downloadedBytes : 0;
-      var seconds = s['cumulative-stats'] ? s['cumulative-stats'].secondsActive : 0;
-      var sessions = s['cumulative-stats'] ? s['cumulative-stats'].sessionCount : 0;
-      var html = '';
-      html += '<div class="stat-item"><span class="stat-label">总上传</span><span class="stat-value">' + fmt(up) + '</span></div>';
-      html += '<div class="stat-item"><span class="stat-label">总下载</span><span class="stat-value">' + fmt(down) + '</span></div>';
-      html += '<div class="stat-item"><span class="stat-label">累计运行</span><span class="stat-value">' + formatDuration(seconds) + '</span></div>';
-      html += '<div class="stat-item"><span class="stat-label">启动次数</span><span class="stat-value">' + sessions + '</span></div>';
-      document.getElementById('statsContent').innerHTML = html;
-    }
-  }).catch(function() {
-    document.getElementById('statsContent').innerHTML = '获取统计失败';
-  });
-}
-
-function closeStats() {
-  document.getElementById('statsModal').classList.remove('show');
-}
-
-function formatDuration(sec) {
-  if (!sec || sec < 0) return '0秒';
-  var d = Math.floor(sec / 86400);
-  var h = Math.floor((sec % 86400) / 3600);
-  var m = Math.floor((sec % 3600) / 60);
-  var parts = [];
-  if (d > 0) parts.push(d + '天');
-  if (h > 0) parts.push(h + '时');
-  if (m > 0) parts.push(m + '分');
-  return parts.join(' ') || '小于1分钟';
-}
-
-function showDetail(id) {
-  rpc('torrent-get', {
-    ids: [id],
-    fields: ['id','name','status']
-  }).then(function(data) {
-    if (data.arguments && data.arguments.torrents[0]) {
-      currentDetailData = data.arguments.torrents[0];
-      updateDetailButtons(currentDetailData.status);
-    }
-    document.getElementById('detailOverlay').classList.add('show');
-    loadDetailData();
-    if (detailTimer) clearInterval(detailTimer);
-    detailTimer = setInterval(loadDetailData, 5000);
-  });
-}
-
-function closeDetail() {
-  document.getElementById('detailOverlay').classList.remove('show');
-  if (detailTimer) { clearInterval(detailTimer); detailTimer = null; }
-  currentDetailData = null;
-}
-
-function updateDetailButtons(status) {
-  var btn = document.getElementById('detailPauseBtn');
-  if (isPaused(status)) {
-    btn.textContent = '▶';
-    btn.title = '开始';
-  } else {
-    btn.textContent = '⏸';
-    btn.title = '暂停';
-  }
-}
-
-function loadDetailData() {
-  if (!currentDetailData) return;
-  var id = currentDetailData.id;
-  rpc('torrent-get', {
-    ids: [id],
-    fields: ['id','name','percentDone','rateDownload','rateUpload','totalSize',
-             'downloadedEver','uploadedEver','status','errorString',
-             'peersConnected','peersSendingToUs','peersGettingFromUs',
-             'peers','eta','uploadRatio','trackerStats']
-  }).then(function(data) {
-    if (data.arguments && data.arguments.torrents && data.arguments.torrents.length > 0) {
-      var t = data.arguments.torrents[0];
-      currentDetailData = t;
-      updateDetailButtons(t.status);
-      renderDetail(t);
-    }
-  }).catch(function() {
-    showToast('详情加载失败');
-  });
-}
-
-function renderDetail(t) {
-  var pct = Math.round((t.percentDone || 0) * 100);
-  var st = getStatusText(t.status);
-  var ratio = t.downloadedEver > 0 ? (t.uploadedEver / t.downloadedEver).toFixed(2) : '∞';
-  var etaStr = (t.eta > 0) ? formatEtaDetail(t.eta) : '未知';
-  var peers = t.peers || [];
-  var trackers = t.trackerStats || [];
-
-  // 节点排序：IPv6 在前，IPv4 在后，同类按地址字符串排序
-  var ipv6Peers = peers.filter(function(p) { return isIPv6(p.address); });
-  var ipv4Peers = peers.filter(function(p) { return !isIPv6(p.address); });
-  ipv6Peers.sort(function(a, b) { return (a.address || '').localeCompare(b.address || ''); });
-  ipv4Peers.sort(function(a, b) { return (a.address || '').localeCompare(b.address || ''); });
-  var sortedPeers = ipv6Peers.concat(ipv4Peers);
-
-  var html = '';
-  html += '<div class="detail-section">';
-  html += '<h3>📋 基本信息</h3>';
-  html += '<div class="detail-row"><span class="label">状态</span><span class="value">' + pct + '% · ' + st + '</span></div>';
-  html += '<div class="detail-row"><span class="label">下载速度</span><span class="value" style="color:#7a9aaa">⬇ ' + fmtSpd(t.rateDownload) + '</span></div>';
-  html += '<div class="detail-row"><span class="label">上传速度</span><span class="value" style="color:#7aaa7a">⬆ ' + fmtSpd(t.rateUpload) + '</span></div>';
-  html += '<div class="detail-row"><span class="label">总大小</span><span class="value">' + fmt(t.totalSize) + '</span></div>';
-  html += '<div class="detail-row"><span class="label">已下载</span><span class="value">' + fmt(t.downloadedEver) + '</span></div>';
-  html += '<div class="detail-row"><span class="label">已上传</span><span class="value">' + fmt(t.uploadedEver) + '</span></div>';
-  html += '<div class="detail-row"><span class="label">分享率</span><span class="value">' + ratio + '</span></div>';
-  html += '<div class="detail-row"><span class="label">剩余时间</span><span class="value">' + etaStr + '</span></div>';
-  html += '</div>';
-
-  html += '<div class="detail-section">';
-  html += '<h3>🔗 连接统计</h3>';
-  html += '<div class="detail-row"><span class="label">已连接</span><span class="value">' + (t.peersConnected || 0) + ' 个节点</span></div>';
-  html += '<div class="detail-row"><span class="label">正在上传给</span><span class="value">' + (t.peersGettingFromUs || 0) + ' 个</span></div>';
-  html += '<div class="detail-row"><span class="label">正在下载自</span><span class="value">' + (t.peersSendingToUs || 0) + ' 个</span></div>';
-  html += '</div>';
-
-  html += '<div class="detail-section">';
-  html += '<h3>🌐 节点列表 (' + peers.length + ')</h3>';
-  if (sortedPeers.length === 0) {
-    html += '<div style="color:#889988;font-size:12px;padding:8px 0">暂无连接节点</div>';
-  } else {
-    sortedPeers.forEach(function(p) {
-      var ipClass = isIPv6(p.address) ? 'peer-ip ipv6' : 'peer-ip';
-      html += '<div class="peer-item">';
-      html += '<span class="' + ipClass + '">' + esc(p.address) + ':' + (p.port || '?') + '</span>';
-      html += '<div class="peer-info">';
-      html += '<span>' + esc(p.clientName || '未知客户端') + '</span>';
-      html += '<span class="peer-progress">' + Math.round((p.progress || 0)*100) + '%</span>';
-      html += '<span>⬇' + fmtSpd(p.rateToClient || 0) + '</span>';
-      html += '<span>⬆' + fmtSpd(p.rateToPeer || 0) + '</span>';
-      html += '</div></div>';
-    });
-  }
-  html += '</div>';
-
-  html += '<div class="detail-section">';
-  html += '<h3>📡 Tracker 状态 (' + trackers.length + ')</h3>';
-  if (trackers.length === 0) {
-    html += '<div style="color:#889988;font-size:12px;padding:8px 0">暂无 Tracker 信息</div>';
-  } else {
-    trackers.forEach(function(tr) {
-      var lastResult = tr.lastAnnounceResult || '';
-      var success = tr.lastAnnounceSucceeded;
-      var resultClass = success ? 'tracker-success' : (lastResult ? 'tracker-fail' : '');
-      var backupNote = tr.isBackup ? ' <span class="tracker-backup">(备份)</span>' : '';
-      html += '<div class="tracker-item">';
-      html += '<div class="tracker-host">' + esc(tr.host || tr.announce || '未知') + backupNote + '</div>';
-      html += '<div class="tracker-status">';
-      if (lastResult) {
-        html += '<span class="' + resultClass + '">' + esc(lastResult) + '</span>';
-      }
-      if (tr.seederCount > 0 || tr.leecherCount > 0) {
-        html += '<span>做种 ' + tr.seederCount + ' · 下载 ' + tr.leecherCount + '</span>';
-      }
-      if (tr.nextAnnounceTime > 0) {
-        var next = new Date(tr.nextAnnounceTime * 1000);
-        html += '<span>下次 ' + next.toLocaleTimeString() + '</span>';
-      }
-      html += '</div></div>';
-    });
-  }
-  html += '</div>';
-
-  document.getElementById('detailTitle').textContent = esc(t.name).substring(0, 30) + (t.name.length>30?'…':'');
-  document.getElementById('detailContent').innerHTML = html;
-}
-
-function formatEtaDetail(seconds) {
-  if (seconds <= 0) return '即将完成';
-  var d = Math.floor(seconds/86400);
-  var h = Math.floor((seconds%86400)/3600);
-  var m = Math.floor((seconds%3600)/60);
-  var s = seconds % 60;
-  var parts = [];
-  if (d>0) parts.push(d+'天');
-  if (h>0) parts.push(h+'时');
-  if (m>0) parts.push(m+'分');
-  if (s>0 && parts.length===0) parts.push(s+'秒');
-  return parts.join(' ') || '0秒';
-}
-
-function addTorrent() {
-  var val = document.getElementById('magnetInput').value.trim();
-  if (!val) { showToast('请输入链接'); return; }
-  rpc('torrent-add', {filename: val}).then(function() {
-    document.getElementById('magnetInput').value = '';
-    showToast('已加入，静待花开');
-    loadTorrents();
-  }).catch(function() { showToast('添加失败，请检查链接'); });
-}
-
-function showToast(msg) {
-  var el = document.getElementById('toast');
-  el.textContent = msg;
-  el.style.display = 'block';
-  clearTimeout(el._timer);
-  el._timer = setTimeout(function() { el.style.display = 'none'; }, 2500);
-}
-
-document.addEventListener('DOMContentLoaded', function() {
-  document.getElementById('confirmModal').classList.remove('show');
-  document.getElementById('statsModal').classList.remove('show');
-  loadVersion();
-  loadTorrents();
-  setInterval(loadTorrents, 2000);
-});
+function showDetail(id){currentDetailId=id;document.getElementById('detailOverlay').classList.add('show');switchDetailTab('info',document.querySelector('.detail-tab'));loadDetailData();if(detailTimer)clearInterval(detailTimer);detailTimer=setInterval(loadDetailData,5000)}
+function closeDetail(){document.getElementById('detailOverlay').classList.remove('show');if(detailTimer){clearInterval(detailTimer);detailTimer=null}currentDetailId=null}
+function switchDetailTab(tab,btn){var tabs=document.querySelectorAll('.detail-tab');for(var i=0;i<tabs.length;i++)tabs[i].classList.remove('active');btn.classList.add('active');if(tab==='info'){document.getElementById('detailInfo').classList.remove('hide');document.getElementById('detailIpv6').classList.add('hide')}else{document.getElementById('detailInfo').classList.add('hide');document.getElementById('detailIpv6').classList.remove('hide')}}
+function loadDetailData(){if(!currentDetailId)return;rpc('torrent-get',{ids:[currentDetailId],fields:['id','name','percentDone','rateDownload','rateUpload','totalSize','downloadedEver','uploadedEver','status','errorString','peersConnected','peersSendingToUs','peersGettingFromUs','peers','eta','uploadRatio','trackerStats']}).then(function(d){if(d.arguments&&d.arguments.torrents&&d.arguments.torrents.length>0){var t=d.arguments.torrents[0];renderDetail(t)}}).catch(function(){})}
+function renderDetail(t){var p=Math.round((t.percentDone||0)*100);var st=gst(t.status);var ra=t.downloadedEver>0?(t.uploadedEver/t.downloadedEver).toFixed(2):'∞';var es=(t.eta>0)?fe(t.eta):'未知';var peers=t.peers||[];var trs=t.trackerStats||[];var v6=[];var v4=[];for(var i=0;i<peers.length;i++){if(is6(peers[i].address))v6.push(peers[i]);else v4.push(peers[i])}v6.sort(function(a,b){return(a.address||'').localeCompare(b.address||'')});v4.sort(function(a,b){return(a.address||'').localeCompare(b.address||'')});var sp=v6.concat(v4);var info='<div class="dtl-card"><div class="dtl-card-title">📄 名称</div><div class="dtl-card-name">'+esc(t.name)+'</div></div><div class="dtl-card"><div class="dtl-card-title">📋 基本信息</div><div class="dtl-row"><span class="lbl">状态</span><span class="val">'+p+'% '+st+'</span></div><div class="dtl-row"><span class="lbl">下载速度</span><span class="val" style="color:#7a9aaa">⬇ '+fmtSpd(t.rateDownload)+'</span></div><div class="dtl-row"><span class="lbl">上传速度</span><span class="val" style="color:#7aaa7a">⬆ '+fmtSpd(t.rateUpload)+'</span></div><div class="dtl-row"><span class="lbl">总大小</span><span class="val">'+fmt(t.totalSize)+'</span></div><div class="dtl-row"><span class="lbl">已下载</span><span class="val">'+fmt(t.downloadedEver)+'</span></div><div class="dtl-row"><span class="lbl">已上传</span><span class="val">'+fmt(t.uploadedEver)+'</span></div><div class="dtl-row"><span class="lbl">分享率</span><span class="val">'+ra+'</span></div><div class="dtl-row"><span class="lbl">剩余时间</span><span class="val">'+es+'</span></div></div>';document.getElementById('detailInfo').innerHTML=info;var ipv6='<div class="dtl-card"><div class="dtl-card-title">🔗 连接统计</div><div class="conn-stat"><div class="conn-stat-item"><div class="conn-stat-num">'+(t.peersConnected||0)+'</div><div class="conn-stat-lbl">已连接</div></div><div class="conn-stat-item"><div class="conn-stat-num">'+(t.peersSendingToUs||0)+'</div><div class="conn-stat-lbl">下载自</div></div><div class="conn-stat-item"><div class="conn-stat-num">'+(t.peersGettingFromUs||0)+'</div><div class="conn-stat-lbl">上传给</div></div></div></div><div class="dtl-card"><div class="dtl-card-title">🌐 节点列表 ('+peers.length+')</div>';if(sp.length===0)ipv6+='<div style="color:#889988;font-size:12px;padding:8px 0">暂无连接节点</div>';else{for(var i=0;i<sp.length;i++){var x=sp[i];var ic=is6(x.address)?'pr-ip ipv6':'pr-ip';var ipdisp='';var portdisp=':'+(x.port||'?');if(is6(x.address)){var p=x.address.split(':');var mid=Math.min(p.length-1,5);ipdisp=esc(p.slice(0,mid).join(':'))+'<br>'+esc(p.slice(mid).join(':'))}else{ipdisp=esc(x.address)}ipv6+='<div class="pr-card"><div class="'+ic+'">'+ipdisp+portdisp+'</div><div class="pr-mid"><span>'+esc(x.clientName||'未知客户端')+'</span><span>'+Math.round((x.progress||0)*100)+'%</span></div><div class="pr-speed"><span class="d">⬇ '+fmtSpd(x.rateToClient||0)+'</span><span class="u">⬆ '+fmtSpd(x.rateToPeer||0)+'</span></div></div>'}}ipv6+='</div>';var okTrs=[];var failTrs=[];for(var i=0;i<trs.length;i++){if(trs[i].lastAnnounceSucceeded)okTrs.push(trs[i]);else failTrs.push(trs[i])}var sortedTrs=okTrs.concat(failTrs);ipv6+='<div class="dtl-card"><div class="dtl-card-title">📡 Tracker 状态 ('+trs.length+')</div>';if(sortedTrs.length===0)ipv6+='<div style="color:#889988;font-size:12px;padding:8px 0">暂无 Tracker 信息</div>';else{for(var i=0;i<sortedTrs.length;i++){var x=sortedTrs[i];var cl='tr-dot '+(x.lastAnnounceSucceeded?'green':(x.lastAnnounceResult?'red':'gray'));var bn=x.isBackup?' (备份)':'';ipv6+='<div class="tr-item"><span class="'+cl+'"></span><div class="tr-body"><div class="tr-host">'+esc(x.host||x.announce||'未知')+bn+'</div><div class="tr-stats">';if(x.lastAnnounceResult)ipv6+='<span>'+esc(x.lastAnnounceResult)+'</span>';if(x.seederCount>0||x.leecherCount>0)ipv6+='<span>做种 '+x.seederCount+' 下载 '+x.leecherCount+'</span>';if(x.nextAnnounceTime>0){var n=new Date(x.nextAnnounceTime*1000);ipv6+='<span>下次 '+n.toLocaleTimeString()+'</span>'}ipv6+='</div></div></div>'}}ipv6+='</div>';document.getElementById('detailIpv6').innerHTML=ipv6;document.getElementById('detailTitle').textContent=esc(t.name).substring(0,30)+(t.name.length>30?'…':'')}
+function fe(s){if(s<=0)return'即将完成';var d=Math.floor(s/86400),h=Math.floor((s%86400)/3600),m=Math.floor((s%3600)/60),sec=s%60,parts=[];if(d>0)parts.push(d+'天');if(h>0)parts.push(h+'时');if(m>0)parts.push(m+'分');if(sec>0&&parts.length===0)parts.push(sec+'秒');return parts.join(' ')||'0秒'}
+function showSpeedModal(){document.getElementById('speedModal').classList.add('show');rpc('session-get',{}).then(function(d){if(d.arguments){var a=d.arguments;document.getElementById('speedDl').value=a['speed-limit-down']||'';document.getElementById('speedUl').value=a['speed-limit-up']||'';document.getElementById('altDl').value=a['alt-speed-down']||'';document.getElementById('altUl').value=a['alt-speed-up']||'';var btn=document.getElementById('altToggleBtn');if(a['alt-speed-enabled']){btn.textContent='关闭备选';btn.style.borderColor='#c96666';btn.style.color='#c96666'}else{btn.textContent='开启备选';btn.style.borderColor='#c9a96e';btn.style.color='#c9a96e'}}}).catch(function(){})}
+function closeSpeedModal(){document.getElementById('speedModal').classList.remove('show')}
+function applyGlobalSpeed(){var dl=parseInt(document.getElementById('speedDl').value)||0;var ul=parseInt(document.getElementById('speedUl').value)||0;rpc('session-set',{'speed-limit-down':dl,'speed-limit-down-enabled':dl>0,'speed-limit-up':ul,'speed-limit-up-enabled':ul>0}).then(function(){showToast('限速已应用');closeSpeedModal()}).catch(function(){showToast('设置失败')})}
+function applyAltSpeed(){var dl=parseInt(document.getElementById('altDl').value)||0;var ul=parseInt(document.getElementById('altUl').value)||0;rpc('session-set',{'alt-speed-down':dl,'alt-speed-up':ul}).then(function(){showToast('备选速度已设置');closeSpeedModal()}).catch(function(){showToast('设置失败')})}
+function toggleAltSpeed(){rpc('session-get',{}).then(function(d){var cur=!(d.arguments&&d.arguments['alt-speed-enabled']);rpc('session-set',{'alt-speed-enabled':cur}).then(function(){var btn=document.getElementById('altToggleBtn');if(cur){btn.textContent='关闭备选';btn.style.borderColor='#c96666';btn.style.color='#c96666'}else{btn.textContent='开启备选';btn.style.borderColor='#c9a96e';btn.style.color='#c9a96e'}showToast(cur?'备选已开启':'备选已关闭');closeSpeedModal()}).catch(function(){showToast('操作失败')})}).catch(function(){})}
+function showStats(){document.getElementById('statsModal').classList.add('show');var seeds=0,seedSz=0,totalSz=0;for(var i=0;i<torrents.length;i++){var t=torrents[i];totalSz+=t.totalSize||0;if(isSeed(t.status)){seeds++;seedSz+=t.totalSize||0}}rpc('session-stats',{}).then(function(d){if(d.arguments){var s=d.arguments;var up=s['cumulative-stats']?s['cumulative-stats'].uploadedBytes:0;var down=s['cumulative-stats']?s['cumulative-stats'].downloadedBytes:0;var sec=s['cumulative-stats']?s['cumulative-stats'].secondsActive:0;var sess=s['cumulative-stats']?s['cumulative-stats'].sessionCount:0;var h='<div class="stat-item"><span class="stat-label">总上传</span><span class="stat-value">'+fmt(up)+'</span></div><div class="stat-item"><span class="stat-label">总下载</span><span class="stat-value">'+fmt(down)+'</span></div><div class="stat-item"><span class="stat-label">累计运行</span><span class="stat-value">'+fd(sec)+'</span></div><div class="stat-item"><span class="stat-label">启动次数</span><span class="stat-value">'+sess+'</span></div><div class="stat-item"><span class="stat-label">做种总数</span><span class="stat-value">'+seeds+' 个</span></div><div class="stat-item"><span class="stat-label">做种体积</span><span class="stat-value">'+fmt(seedSz)+'</span></div><div class="stat-item"><span class="stat-label">种子总体积</span><span class="stat-value">'+fmt(totalSz)+'</span></div>';document.getElementById('statsContent').innerHTML=h}}).catch(function(){document.getElementById('statsContent').innerHTML='获取统计失败'})}
+function closeStats(){document.getElementById('statsModal').classList.remove('show')}
+function fd(s){if(!s||s<0)return'0秒';var d=Math.floor(s/86400),h=Math.floor((s%86400)/3600),m=Math.floor((s%3600)/60),parts=[];if(d>0)parts.push(d+'天');if(h>0)parts.push(h+'时');if(m>0)parts.push(m+'分');return parts.join(' ')||'小于1分钟'}
+function addTorrent(){var v=document.getElementById('magnetInput').value.trim();if(!v){showToast('请输入链接');return}rpc('torrent-add',{filename:v}).then(function(){document.getElementById('magnetInput').value='';showToast('已加入，静待花开');loadTorrents()}).catch(function(){showToast('添加失败')})}
+function addFromDrawer(){var v=document.getElementById('drawerMagnet').value.trim();if(!v){showToast('请输入链接');return}rpc('torrent-add',{filename:v}).then(function(){document.getElementById('drawerMagnet').value='';showToast('已加入，静待花开');toggleDrawer();loadTorrents()}).catch(function(){showToast('添加失败')})}
+function showToast(m){var e=document.getElementById('toast');e.textContent=m;e.classList.add('show');clearTimeout(e._timer);e._timer=setTimeout(function(){e.classList.remove('show')},2500)}
+document.addEventListener('DOMContentLoaded',function(){loadVersion();loadTorrents();setInterval(loadTorrents,2000)});
 </script>
 </body>
 </html>
